@@ -23,7 +23,14 @@ case "$V" in
 esac
 
 mkdir -p "$WORK" "$OUT"; cd "$WORK"
+echo "== RSDKv5 source: $RSDK_REPO ($RSDK_BRANCH)"
+if ! git ls-remote --exit-code "$RSDK_REPO" >/dev/null 2>&1; then
+  echo "ERROR: cannot reach $RSDK_REPO (does the repository exist and is it public?)"; exit 1; fi
+echo "Branches available there:"; git ls-remote --heads "$RSDK_REPO" | sed 's|.*refs/heads/|  |'
+if ! git ls-remote --exit-code --heads "$RSDK_REPO" "$RSDK_BRANCH" >/dev/null 2>&1; then
+  echo "ERROR: branch '$RSDK_BRANCH' not found. Re-run with RSDK_BRANCH=<one of the branches above>."; exit 1; fi
 [ -d RSDKv5 ] || git clone --recursive --branch "$RSDK_BRANCH" "$RSDK_REPO" RSDKv5
+echo "== Mania source: $MANIA_REPO"
 [ -d Mania ]  || git clone --recursive "$MANIA_REPO" Mania
 (cd Mania && git checkout "$MANIA_REF" >/dev/null 2>&1 || true)
 # build RSDKv5 from the WebASM branch with Mania linked in statically
