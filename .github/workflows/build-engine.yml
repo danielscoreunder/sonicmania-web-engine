@@ -1,0 +1,16 @@
+# Builds both engine variants in the cloud so no local toolchain is needed. Download the "engine" artifact
+# and put its files into the engine/ folder next to index.html. Not run yet; see build/README.md.
+name: Build engine
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy: { matrix: { variant: [mania, plus] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mymindstorm/setup-emsdk@v14
+        with: { version: 3.1.74 }
+      - run: sudo apt-get update && sudo apt-get install -y cmake
+      - run: bash build/build-engine.sh ${{ matrix.variant }}
+      - uses: actions/upload-artifact@v4
+        with: { name: engine-${{ matrix.variant }}, path: engine/rsdkv5-${{ matrix.variant }}.* }
