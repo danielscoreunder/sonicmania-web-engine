@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en" data-variant="mania"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sonic Mania">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="application-name" content="Sonic Mania">
+<meta name="theme-color" content="#0b5a22">
+<title>Sonic Mania – Web</title>
+<style>
+:root{--bg:#0b5a22;--card:rgba(4,38,14,.82);--fg:#f2fff5;--ac:#ffd83a;--acfg:#1e2600;--mut:#bfe6c9;--ok:#7ee0a0;--warn:#ffb347;--bad:#ff7a7a;--inp:#06240d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px system-ui,sans-serif}
+h1{font-size:22px;margin:.2em 0}h2{font-size:15px;margin:0 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.m{color:var(--mut)}small{color:var(--mut)}
+.drop{display:block;border:2px dashed var(--mut);border-radius:10px;padding:12px;margin:8px 0;cursor:pointer}.drop.ok{border-color:var(--ok)}.drop.over{border-color:var(--ac)}.drop small{display:block}
+button,.btn{background:var(--ac);color:var(--acfg);font-weight:600;border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;display:inline-block}
+button.g,.btn.g{background:rgba(255,255,255,.14);color:var(--fg);font-weight:500}button:disabled{opacity:.4;cursor:default}
+button:focus-visible,.btn:focus-within,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+select,input[type=text],input[type=search],input[type=url]{background:var(--inp);color:var(--fg);border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:8px;font:inherit}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+#log{color:var(--mut);min-height:1.4em;margin:8px 0}#log.err{color:var(--warn)}
+#game{display:none;position:fixed;inset:0;background:#000}
+canvas{position:absolute;inset:0;margin:auto;display:block;image-rendering:pixelated;outline:0;touch-action:none;max-width:100%;max-height:100%}
+#snd{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:20px;display:none}
+#fps{position:absolute;left:8px;top:6px;background:#000a;color:#7CFC9A;font:600 13px ui-monospace,monospace;padding:3px 7px;border-radius:6px;display:none}
+#mb{position:absolute;top:6px;right:6px;opacity:.35;padding:4px 10px}#sb{position:absolute;top:6px;right:48px;opacity:.35;padding:4px 10px}
+#mp{position:absolute;top:40px;right:6px;background:#0a2d12;padding:12px;border-radius:10px;display:none;min-width:200px}
+#toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#000c;padding:6px 14px;border-radius:16px;display:none}
+a{color:var(--mut);cursor:pointer;font-size:13px}
+#fm,#fe{position:fixed;inset:0;background:#000b;display:none;z-index:50;overflow:auto}.fmb{max-width:920px;margin:16px auto;background:#0a2d12;border-radius:12px;padding:14px}
+.fr{display:flex;gap:6px;align-items:center;padding:5px 0;border-top:1px solid rgba(255,255,255,.10)}.fr .nm{flex:1;overflow-wrap:anywhere;cursor:pointer}.fr .nm.d{font-weight:600}.fr .sz{width:78px;text-align:right;color:var(--mut);font-size:13px}.fr button{padding:3px 7px}
+#fmPath{overflow-wrap:anywhere}#fmPath a{font-size:14px;color:var(--ac)}#fmMsg{min-height:1.3em;color:var(--mut);font-size:13px;margin:6px 0}#fmList.over{outline:2px dashed var(--ac)}
+#fe textarea{width:100%;height:62vh;background:var(--inp);color:var(--fg);border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:8px;font:13px/1.4 ui-monospace,Consolas,monospace;tab-size:4;white-space:pre}
+
+/* ---- layout: textured green background, logo, tagline, content, Tails at the bottom ---- */
+body{background:#0b5a22;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:#0b5a22 url(sitebg.png) center bottom/cover no-repeat}
+#setup{max-width:680px;min-height:100vh;display:flex;flex-direction:column;padding:26px 16px 16px;margin:0 auto}
+#hero{text-align:center}
+.logos{display:grid;width:min(380px,74vw);margin:0 auto}.logos img{grid-area:1/1;width:100%;height:auto;align-self:center;transition:opacity .25s}
+.logos img.off{opacity:0;pointer-events:none}
+#hero p{font:italic clamp(14px,2.2vw,21px)/1.35 Arial,Helvetica,sans-serif;color:var(--fg);margin:16px 6px 10px}
+#vt{display:inline-flex;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:3px;margin:10px auto 0}
+#vt button{background:none;color:var(--fg);font-weight:500;border-radius:999px;padding:7px 18px}
+#vt button[aria-pressed=true]{background:var(--ac);color:var(--acfg);font-weight:700}
+#vnote{min-height:2.6em;margin:10px 6px 0}
+section,details.adv{background:var(--card);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:14px;margin:12px 0}
+details.adv summary{cursor:pointer;list-style:none;font-size:15px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+details.adv summary::-webkit-details-marker{display:none}details.adv summary::before{content:"▸ "}details.adv[open] summary::before{content:"▾ "}
+details.adv[open] summary{margin-bottom:6px}details.adv.in{background:rgba(0,0,0,.22);padding:10px;margin:8px 0}
+#play{width:100%;font-size:19px;padding:13px;margin-top:6px;background:#ffd83a;color:#1e2600;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+#play:hover:not(:disabled){background:#ffe36e}
+#foot{margin-top:auto;padding-top:28px;margin-left:calc(50% - 50vw + 28px)}
+.tails{display:flex;align-items:center;gap:6px;background:none;border:0;padding:0;margin:0;color:var(--fg);font:italic 17px/1.3 Arial,Helvetica,sans-serif;font-weight:400;text-align:left;cursor:pointer}
+.tails:hover,.tails:focus-visible{background:none}
+.tails .spr{position:relative;display:block;width:calc(1.3em*32/31);height:1.3em;flex:none}
+.tails .spr img{position:absolute;left:0;bottom:0;height:1.3em;width:auto;image-rendering:auto}
+.tails .worry{display:none}
+.tails:hover .calm,.tails:active .calm,.tails:focus-visible .calm{display:none}
+.tails:hover .worry,.tails:active .worry,.tails:focus-visible .worry{display:block}
+@media(max-width:600px){.tails{font-size:15px}}
+
+/* ---- mods ---- */
+.mod{border-top:1px solid rgba(255,255,255,.10);padding:6px 0}.mod:first-child{border:0}
+.mr{display:flex;gap:8px;align-items:center}.mi{flex:1;min-width:0}.mi b{display:block;overflow-wrap:anywhere}.mi small{display:block}
+.mod .h{cursor:grab;touch-action:none;user-select:none;padding:2px 6px;color:var(--mut);font-size:18px}.mod .n{width:1.4em;text-align:center;color:var(--mut);font-size:13px}
+.mod.drag{opacity:.65;background:rgba(255,255,255,.10);border-radius:8px}.mr button{padding:4px 8px}
+.mod.lock .mi b{opacity:.6}
+.bd{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.12);color:var(--fg);margin:3px 4px 0 0}.bd.warn{background:rgba(255,179,71,.22);color:var(--warn)}.bd.bad{background:rgba(255,122,122,.2);color:var(--bad)}.bd.ok{background:rgba(126,224,160,.18);color:var(--ok)}
+.md{margin:8px 0 4px 34px;padding:10px;background:rgba(0,0,0,.25);border-radius:10px;font-size:14px}.md[hidden]{display:none}
+.md p{margin:0 0 8px;white-space:pre-wrap}.md table{border-collapse:collapse;margin:4px 0 8px}.md td{padding:1px 14px 1px 0;color:var(--mut)}.md ul{margin:4px 0 8px;padding-left:18px;color:var(--mut)}
+#modQ{flex:1;min-width:120px}
+#touchbar{display:none}
+#tc{position:absolute;inset:auto 0 0 0;height:46%;display:none;pointer-events:none;user-select:none;-webkit-user-select:none;touch-action:none}
+#tc .k{position:absolute;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.35);color:#fff;font:700 18px Arial,sans-serif;width:64px;height:64px}
+#tc .k.on{background:rgba(255,216,58,.55)}#tc .k.sm{width:46px;height:30px;border-radius:15px;font-size:12px}
+@media(prefers-reduced-motion:reduce){.logos img{transition:none}}
+</style>
+<script>
+/* High-DPI fix: SDL's ALLOW_HIGHDPI makes the canvas 2-3x bigger on phones while GL viewport and touch coordinates stay unscaled.
+   Reporting a ratio of 1 keeps canvas, viewport and pointer coordinates in agreement. Must run before the engine starts. */
+try{Object.defineProperty(window,'devicePixelRatio',{get:()=>1,configurable:true})}catch(e){}
+/* Let the page read the WebGL canvas after a frame is drawn (screenshots). */
+(()=>{const gc=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,a){if(this.id==='canvas'&&/webgl/i.test(t))a=Object.assign({},a,{preserveDrawingBuffer:true});return gc.call(this,t,a)}})();
+/* Keep every AudioContext so it can be resumed on the first click or keypress (browsers start audio locked). */
+(()=>{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;window.__ac=[];
+const W=function(...a){const c=new A(...a);__ac.push(c);return c};W.prototype=A.prototype;window.AudioContext=W;
+const go=()=>__ac.forEach(c=>{if(c.state!=='running')c.resume().catch(()=>{})});
+['pointerdown','keydown','touchend','click'].forEach(e=>addEventListener(e,go,true));
+document.addEventListener('visibilitychange',go);setInterval(go,1000);})();
+</script></head><body>
+<div id="setup">
+  <div id="hero">
+    <div class="logos"><img id="lgM" src="logo-mania.svg" alt="Sonic Mania"><img id="lgP" class="off" src="logo-plus.svg" alt="Sonic Mania Plus" aria-hidden="true"></div>
+    <div id="vt" role="group" aria-label="Game version"><button id="vM" type="button" aria-pressed="true">Mania</button><button id="vP" type="button" aria-pressed="false">Mania Plus</button></div>
+    <p id="tag">A fan made web port of the Sonic Mania decompilation. You must provide your own files.</p>
+    <p id="vnote" class="m"><small></small></p>
+  </div>
+  <section><h2>Game files</h2>
+    <label class="drop" id="d1"><b id="d1t">Sonic Mania</b><small>Select <code>Data.rsdk</code> from your own copy of the game (Mania or Mania Plus)</small><small id="d1i"></small><input id="f1" type="file" hidden></label>
+  </section>
+  <section><h2>Mods</h2>
+    <p class="m" style="margin:0 0 8px"><small>The top of the list has the highest priority: if two mods change the same file, the one higher up wins. Drag ⠿ (or use ▲ ▼) to reorder. Mods can change sprites, stages, music, sounds, palettes, objects and game data. Mods that ship native code (.dll / .so) cannot run in a browser and are kept switched off. The list is remembered separately for Mania and Mania Plus.</small></p>
+    <div class="row" id="modFind" style="display:none"><input type="search" id="modQ" placeholder="Search mods…" aria-label="Search mods"><small id="modCount"></small></div>
+    <div id="mods"></div>
+    <div class="row"><label class="btn g">+ Add mod (.zip)<input id="f2" type="file" multiple hidden accept=".zip,application/zip"></label>
+      <label class="btn g">+ Add mod folder<input id="f2d" type="file" webkitdirectory hidden></label>
+      <button class="g" id="modUrl" type="button">+ From link…</button></div>
+    <details class="adv in" id="modTools"><summary>Mod tools</summary>
+      <div class="row"><button class="g" id="modAllOn" type="button">Enable all</button><button class="g" id="modAllOff" type="button">Disable all</button>
+        <button class="g" id="modExpAll" type="button">Export all mods (.zip)</button></div>
+      <div class="row"><select id="prof" aria-label="Load order profile"></select><button class="g" id="profLoad" type="button">Load</button><button class="g" id="profSave" type="button">Save current as…</button><button class="g" id="profDel" type="button">Delete</button></div>
+      <div class="row"><button class="g" id="listExp" type="button">Export load order</button><label class="btn g">Import load order<input id="listImp" type="file" hidden accept=".json,application/json"></label>
+        <small>Profiles are load orders you can switch between, for example “vanilla” and “everything”.</small></div>
+    </details>
+  </section>
+  <section><h2>Save slots</h2>
+    <div class="row"><select id="slot" aria-label="Save slot"></select><button class="g" id="sNew">New</button><button class="g" id="sDel">Delete</button></div>
+    <div class="row"><button class="g" id="sExp">Export</button><label class="btn g">Import<input id="f4" type="file" hidden></label>
+    <small>Each slot is a separate save, kept apart for Mania and Mania Plus (their save formats differ). Export or import a slot to move it between devices.</small></div></section>
+  <section><h2>Files</h2><button class="g" id="fmOpen">Open file manager</button> <small>Browse and edit everything the game stores here: <code>Settings.ini</code>, mods, saves and more. Loose files in <code>Data</code> override the game data.</small></section>
+  <details class="adv" id="adv"><summary>Advanced</summary>
+    <div class="row"><label><input type="checkbox" id="low"> Low-power mode <small>(smaller picture, fewer background saves; helps older phones and laptops)</small></label></div>
+    <div class="row"><label><input type="checkbox" id="fpsOpt"> FPS counter</label></div>
+    <div class="row"><label><input type="checkbox" id="touch"> Touch controls <small>(on-screen buttons that send the default keyboard keys; turned on automatically on phones and tablets)</small></label></div>
+    <div class="row"><label><input type="checkbox" id="dev"> Developer menu <small>(press Esc in game for the RSDK dev menu, which also lists mods)</small></label></div>
+  </details>
+  <button id="play" disabled>Play</button><div id="log" role="status"></div>
+  <div id="foot"><button id="clear" class="tails" type="button"><span>Delete all saved files… would Tails be proud?</span><span class="spr"><img class="calm" src="tails-calm.png" alt=""><img class="worry" src="tails-worry.png" alt=""></span></button></div>
+</div>
+<div id="game"><canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
+  <div id="fps">– FPS</div>
+  <div id="snd">🔇 Click or press a key to turn sound on</div>
+  <div id="tc"><div class="k" data-k="ArrowUp" style="left:70px;bottom:128px">▲</div><div class="k" data-k="ArrowDown" style="left:70px;bottom:14px">▼</div>
+    <div class="k" data-k="ArrowLeft" style="left:6px;bottom:71px">◀</div><div class="k" data-k="ArrowRight" style="left:134px;bottom:71px">▶</div>
+    <div class="k" data-k="KeyA" style="right:14px;bottom:44px;width:78px;height:78px">A</div><div class="k" data-k="KeyS" style="right:104px;bottom:96px">B</div>
+    <div class="k sm" data-k="Enter" style="right:50%;margin-right:-60px;bottom:8px">Start</div><div class="k sm" data-k="Tab" style="right:50%;margin-right:10px;bottom:8px">Back</div></div>
+  <button class="g" id="sb" title="Screenshot (P)">📷</button><button class="g" id="mb">⋮</button><div id="toast"></div>
+  <div id="mp"><div class="row"><small>Save slot</small><select id="gslot"></select></div>
+    <div class="row"><button class="g" id="gfs">Fullscreen</button><button class="g" id="gshot">📷 Screenshot (P)</button><button class="g" id="gexit">Exit</button></div>
+    <div class="row"><label><input type="checkbox" id="gfps"> FPS counter</label></div>
+    <small>Switching slot or exiting restarts the game.</small></div></div>
+
+<div id="fm"><div class="fmb">
+  <div class="row"><b>File manager</b><button class="g" id="fmClose" style="margin-left:auto">Close</button></div>
+  <div id="fmPath" class="row"></div>
+  <div class="row"><button class="g" id="fmUp">⬆ Up</button><label class="btn g">Upload files<input id="fmU" type="file" multiple hidden></label><label class="btn g">Upload folder<input id="fmUD" type="file" webkitdirectory hidden></label><button class="g" id="fmNF">New folder</button><button class="g" id="fmNT">New file</button><label><input type="checkbox" id="fmHid"> Show hidden files</label></div>
+  <div id="fmMsg"></div><div id="fmList"></div><input id="fmR" type="file" hidden>
+  <p class="m"><small>Changes are saved in this browser. Edits to <code>Settings.ini</code> and mods apply the next time you press Play. Drop files onto the list to upload them. The active save slot is kept in sync when you change a save file.</small></p>
+</div></div>
+<div id="fe"><div class="fmb"><div class="row"><b id="feName"></b><small id="feInfo" class="m"></small><span style="margin-left:auto"></span><button id="feSave">Save</button><button class="g" id="feCancel">Cancel</button></div><textarea id="feText" spellcheck="false"></textarea></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/unzipit@1.4.3/dist/unzipit.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),log=(t,bad)=>{const l=$('log');l.textContent=t;l.classList.toggle('err',!!bad)};
+/* ================= versions ================= */
+const VARIANTS={
+  mania:{name:'Sonic Mania',btn:'vM',logo:'lgM',script:'engine/rsdkv5-mania.js',factory:'createRSDKMania',
+    tag:'A fan made web port of the Sonic Mania decompilation. You must provide your own files.',
+    note:'The original release: Mania Mode with Sonic, Tails and Knuckles.'},
+  plus:{name:'Sonic Mania Plus',btn:'vP',logo:'lgP',script:'engine/rsdkv5-plus.js',factory:'createRSDKPlus',
+    tag:'A fan made web port of the Sonic Mania Plus decompilation. You must provide your own files.',
+    note:'Adds Encore Mode, Mighty and Ray, and the Plus menus and extras.'}};
+const ls={get:k=>{try{return localStorage.getItem('mania.'+k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem('mania.'+k,v)}catch{}}};
+let variant=ls.get('variant')in VARIANTS?ls.get('variant'):'mania';
+let M,engine=null,engineErr='',base=false,active='Default',timer,dataInfo=null,bootSeq=0;
+
+/* ================= a tiny stand-in file system (used only while no engine build is installed, same IndexedDB layout as Emscripten's IDBFS) ================= */
+function makeMiniFS(){
+  const nodes=new Map([['/',{dir:true,mtime:Date.now()}]]),dirty=new Set(),gone=new Set();let cwd='/',mount=null;
+  const norm=p=>{if(!p.startsWith('/'))p=cwd+'/'+p;const o=[];for(const s of p.split('/')){if(!s||s=='.')continue;s=='..'?o.pop():o.push(s)}return'/'+o.join('/')};
+  const dn=p=>p.slice(0,p.lastIndexOf('/'))||'/',E=c=>{const e=new Error('ErrnoError '+c);e.errno=c;return e};
+  const mark=p=>{dirty.add(p);gone.delete(p)},kill=p=>{dirty.delete(p);gone.add(p)};
+  const get=p=>{const n=nodes.get(norm(p));if(!n)throw E(44);return n};
+  const kids=p=>{p=p==='/'?'':p;return[...nodes.keys()].filter(k=>k!==p&&k.startsWith(p+'/')&&!k.slice(p.length+1).includes('/'))};
+  const FS={ErrnoError:function(c){return E(c)},
+    mkdir(p){p=norm(p);if(nodes.has(p))throw E(20);if(!nodes.get(dn(p))?.dir)throw E(44);nodes.set(p,{dir:true,mtime:Date.now()});mark(p)},
+    mkdirTree(p){let c='';for(const s of norm(p).split('/').filter(Boolean)){c+='/'+s;if(!nodes.has(c)){nodes.set(c,{dir:true,mtime:Date.now()});mark(c)}}},
+    writeFile(p,d){p=norm(p);if(!nodes.get(dn(p))?.dir)throw E(44);if(typeof d==='string')d=new TextEncoder().encode(d);nodes.set(p,{dir:false,data:d,mtime:Date.now()});mark(p)},
+    readFile(p,o){const n=get(p);if(n.dir)throw E(31);return o&&o.encoding==='utf8'?new TextDecoder().decode(n.data):n.data},
+    readdir(p){const n=get(p);if(!n.dir)throw E(54);p=norm(p);return['.','..',...kids(p).map(k=>k.slice(k.lastIndexOf('/')+1))]},
+    stat(p){const n=get(p);return{mode:n.dir?0o40755:0o100644,size:n.dir?4096:n.data.length,mtime:new Date(n.mtime)}},
+    isDir:m=>(m&0o170000)===0o040000,
+    unlink(p){p=norm(p);const n=get(p);if(n.dir)throw E(31);nodes.delete(p);kill(p)},
+    rmdir(p){p=norm(p);const n=get(p);if(!n.dir)throw E(54);if(kids(p).length)throw E(55);nodes.delete(p);kill(p)},
+    rename(a,b){a=norm(a);b=norm(b);get(a);if(!nodes.get(dn(b))?.dir)throw E(44);for(const k of[...nodes.keys()])if(k===a||k.startsWith(a+'/')){const t=b+k.slice(a.length);nodes.set(t,nodes.get(k));nodes.delete(k);kill(k);mark(t)}},
+    chdir(p){cwd=norm(p)},
+    mount(_,__,p){mount=norm(p)},
+    open(p){get(p);return{path:norm(p)}},read(st,buf,off,len,pos){const d=get(st.path).data,n=Math.max(0,Math.min(len,d.length-pos));buf.set(d.subarray(pos,pos+n),off);return n},close(){},
+    syncfs(populate,cb){const done=e=>cb&&cb(e);
+      const rq=indexedDB.open('mania/game',21);rq.onupgradeneeded=()=>{const db=rq.result,st=db.objectStoreNames.contains('FILE_DATA')?rq.transaction.objectStore('FILE_DATA'):db.createObjectStore('FILE_DATA');if(!st.indexNames.contains('timestamp'))st.createIndex('timestamp','timestamp',{unique:false})};
+      rq.onerror=()=>done(rq.error);
+      rq.onsuccess=()=>{const db=rq.result,t=db.transaction('FILE_DATA',populate?'readonly':'readwrite'),st=t.objectStore('FILE_DATA');
+        if(populate){const c=st.openCursor();c.onsuccess=()=>{const u=c.result;if(!u)return;const p=u.key,v=u.value;
+          if(!nodes.has(p)){if(v.mode&0o040000){FS.mkdirTree(p)}else{FS.mkdirTree(dn(p));nodes.set(p,{dir:false,data:v.contents,mtime:+v.timestamp})}}u.continue()}}
+        else{for(const p of dirty){const n=nodes.get(p);if(!n||p==='/')continue;st.put({timestamp:new Date(n.mtime),mode:n.dir?0o40755:0o100644,contents:n.dir?undefined:n.data},p)}for(const p of gone)st.delete(p)}
+        t.oncomplete=()=>{db.close();if(!populate){dirty.clear();gone.clear()}else{dirty.clear();gone.clear()}done(null)};t.onerror=t.onabort=()=>{db.close();done(t.error)}}}};
+  return{FS,IDBFS:{},mini:true}}
+
+/* ================= helpers ================= */
+const sync=()=>new Promise(r=>M.FS.syncfs(false,r)),buf=f=>f.arrayBuffer().then(b=>new Uint8Array(b));
+const has=p=>{try{M.FS.stat(p);return true}catch{return false}},ls_=p=>{try{return M.FS.readdir(p).filter(n=>n!='.'&&n!='..')}catch{return[]}};
+const isDir=p=>{try{return M.FS.isDir(M.FS.stat(p).mode)}catch{return false}};
+const rmrf=(p,self)=>{for(const n of ls_(p)){const q=p+'/'+n;isDir(q)?rmrf(q,1):M.FS.unlink(q)}if(self)M.FS.rmdir(p)};
+const read=p=>{try{return M.FS.readFile(p,{encoding:'utf8'})}catch{return''}};
+const wr=(p,d)=>{M.FS.mkdirTree(p.slice(0,p.lastIndexOf('/')));M.FS.writeFile(p,d)};
+const files=(d,r='')=>ls_(d).flatMap(n=>isDir(d+'/'+n)?files(d+'/'+n,r+n+'/'):[r+n]);
+const fmtSize=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':n<1073741824?(n/1048576).toFixed(1)+' MB':(n/1073741824).toFixed(2)+' GB';
+const dl=(name,blob)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),8000)};
+const iniGet=(t,k)=>{const m=t.match(new RegExp('^\\s*'+k+'\\s*=\\s*"?(.*?)"?\\s*$','mi'));return m?m[1]:''};
+function setIni(sec,key,val){let t=read('/game/Settings.ini').replace(/\r\n/g,'\n');const h='['+sec+']',re=new RegExp('^'+key+'\\s*=.*$','mi'),i=t.toLowerCase().indexOf(h.toLowerCase());
+  if(i<0)t+=(t&&!t.endsWith('\n')?'\n':'')+h+'\n'+key+'='+val+'\n';
+  else{const e=t.indexOf('\n[',i+1),s_=t.slice(i,e<0?t.length:e);
+    t=re.test(s_)?t.slice(0,i)+s_.replace(re,key+'='+val)+t.slice(i+s_.length):t.slice(0,i+h.length)+'\n'+key+'='+val+t.slice(i+h.length)}
+  wr('/game/Settings.ini',t)}
+async function unzipTo(file,dest,tick){const {entries}=await unzipit.unzip(file);
+  const fs=Object.values(entries).filter(x=>!x.isDirectory&&!/(^|\/)(__MACOSX|\._)/.test(x.name));
+  const tops=new Set(fs.map(x=>x.name.split('/')[0])),strip=tops.size===1&&fs[0].name.includes('/')?fs[0].name.split('/')[0]+'/':'';
+  let n=0;for(const x of fs){const rel=x.name.slice(strip.length);if(!rel)continue;wr(dest+'/'+rel,new Uint8Array(await x.arrayBuffer()));if(tick&&++n%40==0)tick(n,fs.length)}return fs.length}
+
+/* ================= MD5 (to recognise files inside Data.rsdk by name) ================= */
+function md5(str){const b=new TextEncoder().encode(str),n=b.length,len=((n+8>>6)+1)*64,m=new Uint8Array(len);m.set(b);m[n]=0x80;
+  const dv=new DataView(m.buffer);dv.setUint32(len-8,(n*8)>>>0,true);dv.setUint32(len-4,Math.floor(n*8/4294967296),true);
+  const S=[7,12,17,22,5,9,14,20,4,11,16,23,6,10,15,21],K=[];for(let i=0;i<64;i++)K[i]=Math.floor(Math.abs(Math.sin(i+1))*4294967296)>>>0;
+  let a0=0x67452301,b0=0xefcdab89,c0=0x98badcfe,d0=0x10325476;
+  for(let o=0;o<len;o+=64){const W=[];for(let i=0;i<16;i++)W[i]=dv.getUint32(o+i*4,true);let A=a0,B=b0,C=c0,D=d0;
+    for(let i=0;i<64;i++){let F,g;if(i<16){F=(B&C)|(~B&D);g=i}else if(i<32){F=(D&B)|(~D&C);g=(5*i+1)%16}else if(i<48){F=B^C^D;g=(3*i+5)%16}else{F=C^(B|~D);g=(7*i)%16}
+      const s=S[(i>>4)*4+(i%4)];F=(F+A+K[i]+W[g])>>>0;A=D;D=C;C=B;B=(B+((F<<s)|(F>>>(32-s))))>>>0}
+    a0=(a0+A)>>>0;b0=(b0+B)>>>0;c0=(c0+C)>>>0;d0=(d0+D)>>>0}
+  const out=new Uint8Array(16),ov=new DataView(out.buffer);[a0,b0,c0,d0].forEach((v,i)=>ov.setUint32(i*4,v,true));return out}
+const hex=u=>[...u].map(x=>x.toString(16).padStart(2,'0')).join('');
+const packKey=name=>{const d=md5(name.toLowerCase()),o=new Uint8Array(16);for(let i=0;i<16;i+=4)for(let j=0;j<4;j++)o[i+j]=d[i+3-j];return hex(o)};
+/* RSDKv5 data pack: "RSDKv5", uint16 file count, then 24 bytes per file (16 byte name hash, offset, size). Only this header is read. */
+function peekPack(readHead){const h=readHead(0,8);if(String.fromCharCode(...h.subarray(0,6))!=='RSDKv5')return null;
+  const n=h[6]|(h[7]<<8),t=readHead(8,n*24),keys=new Set();for(let i=0;i<n;i++)keys.add(hex(t.subarray(i*24,i*24+16)));
+  const f=nm=>keys.has(packKey(nm));
+  return{files:n,valid:f('Data/Game/GameConfig.bin'),plus:f('Data/Sprites/Players/Mighty.bin')&&f('Data/Sprites/Players/Ray.bin')}}
+function packInfoFromFS(){if(!has('/game/Data.rsdk'))return null;try{const st=M.FS.open('/game/Data.rsdk','r');
+  const rd=(pos,len)=>{const b=new Uint8Array(len);const n=M.FS.read(st,b,0,len,pos);return b.subarray(0,n)};try{return peekPack(rd)}finally{M.FS.close(st)}}catch{return null}}
+function showDataInfo(){dataInfo=packInfoFromFS();const el=$('d1i');
+  el.textContent=!has('/game/Data.rsdk')&&!ls_('/game/Data').length?'':dataInfo?(dataInfo.valid?(dataInfo.plus?'Sonic Mania Plus data · ':'Sonic Mania data · ')+dataInfo.files.toLocaleString()+' files':'Unrecognised Data.rsdk · this does not look like Sonic Mania data'):'Loose Data folder';
+  const lacks=dataInfo&&dataInfo.valid&&!dataInfo.plus&&variant==='plus';
+  $('vnote').firstChild.textContent=VARIANTS[variant].note+(lacks?' Your game data has no Plus content, so switch to Mania or add Plus data.':'')}
+
+/* ================= engine / version switching ================= */
+const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('missing '+src));document.head.appendChild(s)});
+async function bootEngine(v){const my=++bootSeq;$('play').disabled=true;engine=null;engineErr='';
+  try{if(M)await sync()}catch{}
+  const V=VARIANTS[v];let mod=null;
+  try{if(!window[V.factory])await loadScript(V.script);
+    if(!window[V.factory])throw new Error('The engine script did not define '+V.factory);
+    mod=await window[V.factory]({canvas:$('canvas'),noInitialRun:true,locateFile:p=>'engine/'+p,onRSDKExit:()=>location.reload(),quit:()=>location.reload(),
+      print:s=>{console.log(s);(window.__log=window.__log||[]).push(s)},printErr:s=>{console.warn(s);(window.__log=window.__log||[]).push('E: '+s)}});
+    if(!mod.FS||!mod.IDBFS||!mod.callMain)throw new Error('The engine build must export FS, IDBFS and callMain (see build/README.md)');
+    const g=mod.IDBFS.getDB;mod.IDBFS.getDB=(n,cb)=>g.call(mod.IDBFS,'mania'+n,cb);engine=mod}
+  catch(e){engineErr=e.message||String(e);mod=makeMiniFS()}
+  if(my!==bootSeq)return;M=mod;
+  if(!M.FS.analyzePath||true){try{M.FS.mkdir('/game')}catch{}}
+  M.FS.mount(M.IDBFS,{},'/game');await new Promise(r=>M.FS.syncfs(true,r));
+  base=hasBase();$('d1').classList.toggle('ok',base);
+  if(!slotList().length){M.FS.mkdirTree(SL()+'/Default')}
+  active=ls.get('slot.'+v);if(!slotList().includes(active))active=slotList()[0];
+  modCache.clear();showDataInfo();renderSlots();renderMods();ready();
+  if(!engine)log('The '+V.name+' engine is not installed yet ('+engineErr+'). You can already add game data, mods and saves; see build/README.md to produce the engine files.',true);
+  else log('')}
+function setVariant(v,boot){variant=v;ls.set('variant',v);const V=VARIANTS[v];
+  document.documentElement.dataset.variant=v;document.title=V.name+' – Web';
+  for(const k in VARIANTS){const on=k===v;$(VARIANTS[k].btn).setAttribute('aria-pressed',on);$(VARIANTS[k].logo).classList.toggle('off',!on);$(VARIANTS[k].logo).setAttribute('aria-hidden',!on)}
+  $('tag').textContent=V.tag;$('d1t').textContent=V.name;$('vnote').firstChild.textContent=V.note;
+  document.querySelector('meta[name=apple-mobile-web-app-title]').content=V.name.replace('Sonic ','Sonic ');
+  return boot?bootEngine(v):0}
+$('vM').onclick=()=>{if(variant!=='mania')setVariant('mania',true)};$('vP').onclick=()=>{if(variant!=='plus')setVariant('plus',true)};
+
+/* ================= game files ================= */
+const hasBase=()=>has('/game/Data.rsdk')||ls_('/game/Data').length>0;
+const ready=()=>$('play').disabled=!base;
+const dz=$('d1');['dragover','dragenter'].forEach(e=>dz.addEventListener(e,x=>{x.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(e=>dz.addEventListener(e,()=>dz.classList.remove('over')));
+dz.addEventListener('drop',x=>{x.preventDefault();if(x.dataTransfer.files[0])gameFile(x.dataTransfer.files[0])});
+$('f1').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)gameFile(f)};
+async function gameFile(f){
+  if(/\.zip$/i.test(f.name)){log('Unpacking game data…');try{M.FS.unlink('/game/Data.rsdk')}catch{}M.FS.mkdirTree('/game/Data');rmrf('/game/Data');
+    const n=await unzipTo(f,'/game/Data',(i,t)=>log('Unpacking game data… '+i+' / '+t));await sync();base=hasBase();$('d1').classList.toggle('ok',base);ready();showDataInfo();log(base?'Game data unpacked ('+n+' files).':'That zip didn’t contain game files.');return}
+  const head=new TextDecoder('latin1').decode(await f.slice(0,6).arrayBuffer());
+  if(head!=='RSDKv5'){log('That doesn’t look like a Data.rsdk from Sonic Mania (RSDKv5).',true);return}
+  log('Saving game data ('+fmtSize(f.size)+')… this can take a moment.');if(has('/game/Data'))rmrf('/game/Data');
+  try{M.FS.writeFile('/game/Data.rsdk',await buf(f),{canOwn:true})}catch{M.FS.writeFile('/game/Data.rsdk',await buf(f))}
+  await sync();base=true;$('d1').classList.add('ok');ready();showDataInfo();
+  log(dataInfo&&dataInfo.valid?'Game data saved.':'Game data saved, but it does not contain the files Sonic Mania needs.',!(dataInfo&&dataInfo.valid))}
+
+/* ================= mods ================= */
+const CATS={sprites:'Sprites',stages:'Stages',music:'Music',soundfx:'Sound effects',palettes:'Palettes',objects:'Objects',game:'Game config',videos:'Videos'};
+const KNOWN=new Set(Object.keys(CATS));
+const modIds=()=>ls_('/game/mods').filter(n=>!n.startsWith('.')&&isDir('/game/mods/'+n));
+const modCache=new Map(),force=id=>ls.get('force.'+id)==='1',dynlink=()=>!!(engine&&typeof engine.loadDynamicLibrary==='function');
+function analyze(id){let a=modCache.get(id);if(a)return a;const root='/game/mods/'+id;a={meta:{},files:0,size:0,cats:{},native:[],wasm:[],data:new Set()};
+  const ini=read(root+'/mod.ini');a.meta={name:iniGet(ini,'Name')||id,author:iniGet(ini,'Author'),version:iniGet(ini,'Version'),desc:iniGet(ini,'Description'),logic:iniGet(ini,'Logic')};
+  for(const r of files(root)){const low=r.toLowerCase();a.files++;try{a.size+=M.FS.stat(root+'/'+r).size}catch{}
+    if(/\.(dll|so|dylib)$/.test(low))a.native.push(r);else if(/\.wasm$/.test(low))a.wasm.push(r);
+    const m=low.match(/^data\/([^/]+)\/(.+)$/);if(m){a.cats[m[1]]=(a.cats[m[1]]||0)+1;a.data.add(low)}else if(low.startsWith('data/')){a.cats.other=(a.cats.other||0)+1;a.data.add(low)}}
+  if(a.meta.logic&&!a.native.length&&!a.wasm.length)a.native.push(a.meta.logic);
+  modCache.set(id,a);return a}
+const locked=(id,a)=>a.native.length>0&&!(a.wasm.length&&dynlink())&&!force(id);
+/* load order is kept separately for each version in mods/.order.json, and mods/modconfig.ini (the engine's own list) mirrors the active one */
+const readOrder=()=>{try{return JSON.parse(read('/game/mods/.order.json'))||{}}catch{return{}}};
+function cfgList(){const o=readOrder()[variant];if(Array.isArray(o))return o.map(x=>[x[0],!!x[1]]);
+  const out=[];for(const l of read('/game/mods/modconfig.ini').split(/\r?\n/)){const m=l.match(/^\s*([^=;\[]+?)\s*=\s*(\S+)/);if(m)out.push([m[1],/^(y|yes|true|1|t)/i.test(m[2])])}return out}
+function cfgSave(list){const o=readOrder();o[variant]=list;wr('/game/mods/.order.json',JSON.stringify(o));writeModConfig(list)}
+function writeModConfig(list){wr('/game/mods/modconfig.ini','[Mods]\n'+list.map(([k,v])=>{const a=modCache.get(k)||(isDir('/game/mods/'+k)?analyze(k):null);return k+'='+(v&&!(a&&locked(k,a))?'y':'n')}).join('\n')+'\n')}
+function modOrder(){const ids=modIds(),l=cfgList().filter(([k])=>ids.includes(k));for(const id of ids)if(!l.some(([k])=>k==id))l.push([id,false]);return l}
+const rows=()=>[...$('mods').querySelectorAll('.mod')];
+async function commitMods(){rows().forEach((r,i)=>r.querySelector('.n').textContent=i+1);const all=modOrder(),vis=rows().map(r=>[r.dataset.id,r.querySelector('input').checked]),hid=all.filter(([k])=>!vis.some(v=>v[0]==k));
+  cfgSave(vis.concat(hid));await sync();renderMods()}
+function conflicts(list){const on=list.filter(([id])=>{const a=analyze(id);return list.find(x=>x[0]==id)[1]&&!locked(id,a)}),res={};
+  for(const [id] of on){const mine=analyze(id).data;res[id]=[];if(!mine.size)continue;
+    for(const [o] of on){if(o===id)continue;let n=0;const theirs=analyze(o).data;for(const f of mine)if(theirs.has(f))n++;if(n)res[id].push({id:o,n,wins:on.findIndex(x=>x[0]==id)<on.findIndex(x=>x[0]==o)})}}return res}
+function renderMods(){const el=$('mods');el.innerHTML='';const list=modOrder(),q=($('modQ').value||'').trim().toLowerCase();
+  $('modFind').style.display=list.length>5?'flex':'none';$('modTools').style.display=list.length?'':'none';
+  if(!list.length){el.innerHTML='<p class="m">No mods installed yet. Add a .zip or a folder: anything with a <code>mod.ini</code>, or just a <code>Data</code> folder of replacement files, works.</p>';$('modCount').textContent='';return}
+  const conf=conflicts(list);let shown=0;
+  list.forEach(([id,on],i)=>{const a=analyze(id),mt=a.meta,lk=locked(id,a);
+    if(q&&!(mt.name+' '+mt.author+' '+id).toLowerCase().includes(q))return;shown++;
+    const d=document.createElement('div');d.className='mod'+(lk?' lock':'');d.dataset.id=id;
+    d.innerHTML='<div class="mr"><span class="h" title="Drag to change priority">⠿</span><span class="n"></span><input type="checkbox" aria-label="Enabled"><div class="mi"><b></b><small></small><div class="bdg"></div></div><button class="g" data-a="info" title="Details" aria-expanded="false">ⓘ</button><button class="g" data-a="up" title="Move up">▲</button><button class="g" data-a="dn" title="Move down">▼</button><button class="g" data-a="rm">Remove</button></div><div class="md" hidden></div>';
+    d.querySelector('b').textContent=mt.name;d.querySelector('small').textContent=[mt.author&&'by '+mt.author,mt.version&&'v'+mt.version,a.files+' files',fmtSize(a.size)].filter(Boolean).join(' · ');
+    const bd=d.querySelector('.bdg'),badge=(t,c)=>{const s=document.createElement('span');s.className='bd '+(c||'');s.textContent=t;bd.append(s)};
+    for(const k of Object.keys(a.cats))badge(CATS[k]||'Other data','ok');
+    if(a.native.length)badge(lk?'Native code: not supported in a browser':a.wasm.length?'WebAssembly logic':'Native code: forced on',lk?'warn':'bad');
+    const cf=conf[id]||[];if(cf.length)badge(cf.length+' overlap'+(cf.length>1?'s':''),'warn');
+    const cb=d.querySelector('input');cb.checked=on&&!lk;cb.disabled=lk;cb.onchange=commitMods;
+    d.querySelector('[data-a=up]').onclick=()=>{const p=d.previousElementSibling;if(p){el.insertBefore(d,p);commitMods()}};
+    d.querySelector('[data-a=dn]').onclick=()=>{const n=d.nextElementSibling;if(n){el.insertBefore(n,d);commitMods()}};
+    d.querySelector('[data-a=rm]').onclick=async()=>{if(!confirm('Remove “'+mt.name+'”?'))return;rmrf('/game/mods/'+id,1);modCache.delete(id);ls.set('force.'+id,'0');cfgSave(modOrder().filter(([k])=>k!=id));await sync();renderMods()};
+    const md=d.querySelector('.md'),ib=d.querySelector('[data-a=info]');
+    ib.onclick=()=>{const open=md.hidden;md.hidden=!open;ib.setAttribute('aria-expanded',open);if(open&&!md.firstChild)fillDetails(md,id,a,cf)};
+    const h=d.querySelector('.h');h.onpointerdown=e=>{e.preventDefault();try{h.setPointerCapture(e.pointerId)}catch{}d.classList.add('drag');
+      const mv=ev=>{let placed=false;for(const r of rows()){if(r===d)continue;const b=r.getBoundingClientRect();if(ev.clientY<b.top+b.height/2){el.insertBefore(d,r);placed=true;break}}if(!placed)el.appendChild(d)};
+      const up=async()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);d.classList.remove('drag');await commitMods()};
+      addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)};
+    el.appendChild(d)});
+  rows().forEach((r,i)=>r.querySelector('.n').textContent=list.findIndex(x=>x[0]==r.dataset.id)+1);
+  $('modCount').textContent=q?shown+' of '+list.length:list.length+' mods';renderProfiles()}
+function fillDetails(md,id,a,cf){const mt=a.meta,p=document.createElement('p');p.textContent=mt.desc||'No description.';md.append(p);
+  const cats=Object.entries(a.cats);if(cats.length){const t=document.createElement('table');for(const [k,n] of cats){const r=t.insertRow();r.insertCell().textContent=CATS[k]||'Other data';r.insertCell().textContent=n+' files'}md.append(t)}
+  if(a.native.length){const x=document.createElement('p');x.className='m';x.textContent='This mod includes native code ('+a.native.slice(0,3).join(', ')+(a.native.length>3?', …':'')+'). Browsers cannot run .dll or .so files, so its code changes will be missing. Its data files still work if you copy them into a mod without the native part.';md.append(x);
+    const l=document.createElement('label');l.innerHTML='<input type="checkbox"> Allow anyway (the game may fail to start)';const c=l.querySelector('input');c.checked=force(id);c.onchange=()=>{ls.set('force.'+id,c.checked?'1':'0');const lst=modOrder();cfgSave(lst);renderMods()};md.append(l)}
+  if(cf.length){const u=document.createElement('ul');for(const c of cf){const li=document.createElement('li');li.textContent=(c.wins?'Wins over “':'Overridden by “')+analyze(c.id).meta.name+'” on '+c.n+' file'+(c.n>1?'s':'');u.append(li)}md.append(u)}
+  const row=document.createElement('div');row.className='row';const b=(t,f)=>{const x=document.createElement('button');x.className='g';x.textContent=t;x.onclick=f;row.append(x)};
+  b('Edit mod.ini',()=>{const p='/game/mods/'+id+'/mod.ini';if(!has(p))wr(p,'Name='+mt.name+'\nVersion=1.0\n');fmEdit(p)});
+  b('Mod settings',()=>{const p='/game/mods/'+id+'/modSettings.ini';if(!has(p))wr(p,'');fmEdit(p)});
+  b('Browse files',()=>{fmDir='/game/mods/'+id;$('fm').style.display='block';fmMsg('');fmList()});
+  b('Export .zip',()=>exportDir('/game/mods/'+id,id,id));md.append(row)}
+async function exportDir(dir,name,top){const z=new JSZip(),f=z.folder(top||name);for(const r of files(dir))f.file(r,M.FS.readFile(dir+'/'+r));dl(name+'.zip',await z.generateAsync({type:'blob',compression:'STORE'}))}
+$('modQ').oninput=renderMods;
+$('modAllOn').onclick=()=>{cfgSave(modOrder().map(([k])=>[k,true]));sync();renderMods()};$('modAllOff').onclick=()=>{cfgSave(modOrder().map(([k])=>[k,false]));sync();renderMods()};
+$('modExpAll').onclick=async()=>{if(!modIds().length)return;const z=new JSZip();for(const id of modIds())for(const r of files('/game/mods/'+id))z.file('mods/'+id+'/'+r,M.FS.readFile('/game/mods/'+id+'/'+r));dl('mania-mods.zip',await z.generateAsync({type:'blob',compression:'STORE'}))};
+/* profiles = named load orders, per version */
+const profs=()=>{try{return JSON.parse(ls.get('profiles')||'{}')}catch{return{}}};
+function renderProfiles(){const s=$('prof'),p=profs(),names=Object.keys(p).filter(k=>k.startsWith(variant+':'));s.innerHTML='';for(const k of names)s.add(new Option(k.slice(variant.length+1),k));if(!names.length)s.add(new Option('No profiles yet',''));$('profLoad').disabled=$('profDel').disabled=!names.length}
+function applyList(items){const have=modIds(),want=items.filter(x=>have.includes(x[0])).map(x=>[x[0],!!x[1]]);const rest=modOrder().filter(([k])=>!want.some(w=>w[0]==k)).map(([k])=>[k,false]);cfgSave(want.concat(rest));return sync().then(renderMods)}
+$('profSave').onclick=()=>{const n=cleanName(prompt('Name for this load order:'));if(!n)return;const p=profs();p[variant+':'+n]=modOrder();ls.set('profiles',JSON.stringify(p));renderProfiles();$('prof').value=variant+':'+n};
+$('profLoad').onclick=()=>{const k=$('prof').value,p=profs()[k];if(p)applyList(p)};
+$('profDel').onclick=()=>{const k=$('prof').value;if(!k||!confirm('Delete this profile?'))return;const p=profs();delete p[k];ls.set('profiles',JSON.stringify(p));renderProfiles()};
+$('listExp').onclick=()=>dl('mania-loadorder-'+variant+'.json',new Blob([JSON.stringify({game:variant,mods:modOrder().map(([id,on])=>({id,on}))},null,1)],{type:'application/json'}));
+$('listImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());await applyList((j.mods||[]).map(m=>[m.id,m.on]));log('Load order imported. Mods that are not installed were skipped.')}catch{log('That file is not a load order.',true)}};
+
+/* install: from a zip, a folder or a link. Finds the mod root (mod.ini, or a Data folder, or bare asset folders) wherever it is nested. */
+async function installEntries(entries,hint){
+  entries=entries.filter(e=>!/(^|\/)(__MACOSX|\._[^/]*$|\.DS_Store$|Thumbs\.db$)/.test(e.p));if(!entries.length)throw new Error('The mod is empty.');
+  const depth=p=>p.split('/').length;let root=null,wrap=false;
+  const inis=entries.filter(e=>/(^|\/)mod\.ini$/i.test(e.p)).map(e=>e.p.slice(0,e.p.length-7)).sort((a,b)=>depth(a)-depth(b));
+  if(inis.length)root=inis[0];
+  else{const ds=entries.filter(e=>/(^|\/)data\//i.test(e.p)).map(e=>e.p.slice(0,e.p.search(/data\//i))).sort((a,b)=>depth(a)-depth(b));
+    if(ds.length)root=ds[0];
+    else{const tops=entries.map(e=>e.p.split('/')[0].toLowerCase());
+      if(tops.some(t=>KNOWN.has(t))){root='';wrap=true}
+      else{const s=new Set(entries.map(e=>e.p.split('/')[0]));if(s.size===1&&entries.every(e=>e.p.includes('/'))){const sub=entries.map(e=>e.p.split('/')[1].toLowerCase());if(sub.some(t=>KNOWN.has(t))){root=entries[0].p.split('/')[0]+'/';wrap=true}}}}}
+  if(root===null)throw new Error('That does not look like a Sonic Mania mod: it has no mod.ini and no Data folder.');
+  const id=(hint||'mod').replace(/\.zip$/i,'').replace(/[^\w-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40)||'mod',dir='/game/mods/'+id,existed=isDir(dir);
+  M.FS.mkdirTree(dir);rmrf(dir);let n=0;const mine=entries.filter(e=>e.p.startsWith(root));
+  for(const e of mine){let rel=e.p.slice(root.length);if(!rel)continue;if(wrap)rel='Data/'+rel;rel=rel.replace(/^data\//i,'Data/');wr(dir+'/'+rel,await e.read());if(++n%25==0)log('Installing '+id+'… '+n+' / '+mine.length)}
+  if(!has(dir+'/mod.ini'))wr(dir+'/mod.ini','Name='+(hint||id).replace(/\.zip$/i,'')+'\nVersion=1.0\n');
+  modCache.delete(id);const l=modOrder().filter(([k])=>k!=id),old=cfgList().find(([k])=>k==id);
+  l.splice(existed&&old?Math.min(cfgList().findIndex(([k])=>k==id),l.length):0,0,[id,existed&&old?old[1]:true]);cfgSave(l);return{id,n,existed}}
+const zipEntries=async f=>{const {entries}=await unzipit.unzip(f);return Object.values(entries).filter(x=>!x.isDirectory).map(x=>({p:x.name,read:async()=>new Uint8Array(await x.arrayBuffer())}))};
+async function installReport(fn){try{const r=await fn();await sync();renderMods();const a=analyze(r.id);log((r.existed?'Updated “':'Installed “')+a.meta.name+'” ('+r.n+' files)'+(locked(r.id,a)?'. It includes native code, so it is switched off.':'. It is on, at the top of the list.'))}catch(x){log(x.message,true)}}
+async function installZips(list){for(const f of list){log('Installing '+f.name+'…');
+  if(!/\.zip$/i.test(f.name)){log('“'+f.name+'” is not a .zip. Use “Add mod folder” for folders.',true);continue}
+  await installReport(async()=>installEntries(await zipEntries(f),f.name))}}
+$('f2').onchange=async e=>{const l=[...e.target.files];e.target.value='';await installZips(l)};
+$('f2d').onchange=async e=>{const l=[...e.target.files];e.target.value='';if(!l.length)return;const top=(l[0].webkitRelativePath||'').split('/')[0]||'mod';
+  await installReport(async()=>installEntries(l.map(f=>({p:f.webkitRelativePath||f.name,read:()=>buf(f)})),top))};
+$('modUrl').onclick=async()=>{const u=(prompt('Link to a mod .zip (the site hosting it must allow downloads from other websites):')||'').trim();if(!u)return;
+  log('Downloading…');try{const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);const b=await r.blob();const nm=decodeURIComponent((u.split('?')[0].split('/').pop()||'mod.zip'));
+    await installReport(async()=>installEntries(await zipEntries(b),nm))}catch(x){log('Could not download that link ('+x.message+'). Download the file and use “Add mod” instead.',true)}};
+addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')&&!dz.contains(e.target)&&!$('fm').contains(e.target))e.preventDefault()});
+addEventListener('drop',e=>{if(dz.contains(e.target)||$('fm').contains(e.target))return;if(e.dataTransfer&&e.dataTransfer.files.length){e.preventDefault();installZips([...e.dataTransfer.files])}});
+
+/* ================= save slots (separate per version) ================= */
+const SL=()=>'/game/slots/'+variant,slotList=()=>ls_(SL());
+const slotFiles=name=>files(SL()+'/'+name).filter(r=>!r.startsWith('.backups/'));
+const live=()=>[...ls_('/game').filter(n=>/\.bin$/i.test(n)&&!isDir('/game/'+n)),...modIds().flatMap(i=>files('/game/mods/'+i).filter(r=>/\.bin$/i.test(r)&&!/^data\//i.test(r)).map(r=>'mods/'+i+'/'+r))];
+function snapshot(name){const d=SL()+'/'+name;for(const r of live())wr(d+'/'+r,M.FS.readFile('/game/'+r))}
+function applySlot(name){for(const r of live())M.FS.unlink('/game/'+r);const d=SL()+'/'+name;for(const r of slotFiles(name))wr('/game/'+r,M.FS.readFile(d+'/'+r))}
+function renderSlots(){for(const id of['slot','gslot']){const s=$(id);s.innerHTML='';for(const n of slotList()){const o=new Option(n,n);o.selected=n==active;s.add(o)}}}
+const cleanName=n=>(n||'').replace(/[^\w \-]+/g,'').trim().slice(0,30);
+$('slot').onchange=e=>{active=e.target.value;ls.set('slot.'+variant,active)};
+$('sNew').onclick=async()=>{const n=cleanName(prompt('Name for the new (empty) save slot:'));if(!n||slotList().includes(n))return;M.FS.mkdirTree(SL()+'/'+n);active=n;ls.set('slot.'+variant,n);await sync();renderSlots()};
+$('sDel').onclick=async()=>{if(slotList().length<2)return alert('Keep at least one slot.');if(!confirm('Delete save slot “'+active+'”? This cannot be undone.'))return;rmrf(SL()+'/'+active,1);active=slotList()[0];ls.set('slot.'+variant,active);await sync();renderSlots()};
+$('sExp').onclick=async()=>{const d=SL()+'/'+active,fl=slotFiles(active);if(!fl.length)return alert('This slot has no save yet.');
+  if(fl.length==1){dl(active+'-'+fl[0].split('/').pop(),new Blob([M.FS.readFile(d+'/'+fl[0])]))}
+  else{const z=new JSZip();fl.forEach(r=>z.file(r,M.FS.readFile(d+'/'+r)));dl(active+'-saves.zip',await z.generateAsync({type:'blob'}))}};
+$('f4').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const n=cleanName(prompt('Name for the imported slot:',f.name.replace(/\.\w+$/,'')));if(!n)return;
+  const d=SL()+'/'+n;M.FS.mkdirTree(d);rmrf(d);if(/\.zip$/i.test(f.name))await unzipTo(f,d);else wr(d+'/SaveData.bin',await buf(f));
+  active=n;ls.set('slot.'+variant,n);await sync();renderSlots();log('Imported save slot “'+n+'”.')};
+/* automatic backups: the last 3 distinct states of the active slot are kept in its .backups folder */
+function backupSlot(name){const d=SL()+'/'+name,fl=slotFiles(name);if(!fl.length)return;
+  const sig=fl.map(r=>{const b=M.FS.readFile(d+'/'+r);let h=0;for(let i=0;i<b.length;i++)h=(h*31+b[i])>>>0;return r+':'+b.length+':'+h}).join('|');
+  const bd=d+'/.backups';let ts=ls_(bd).sort();if(ts.length&&read(bd+'/'+ts[ts.length-1]+'/.sig')===sig)return;
+  const t=new Date(),p2=n=>String(n).padStart(2,'0'),id=''+t.getFullYear()+p2(t.getMonth()+1)+p2(t.getDate())+'-'+p2(t.getHours())+p2(t.getMinutes())+p2(t.getSeconds()),nd=bd+'/'+id;
+  for(const r of fl)wr(nd+'/'+r,M.FS.readFile(d+'/'+r));wr(nd+'/.sig',sig);ts=ls_(bd).sort();while(ts.length>3)rmrf(bd+'/'+ts.shift(),1)}
+
+/* ================= file manager ================= */
+let fmDir='/game',fmHid=false,fmEditPath=null,fmReplacePath=null;
+const fmMsg=t=>$('fmMsg').textContent=t||'',fmDirName=p=>p.slice(0,p.lastIndexOf('/'));
+function mirrorLiveToSlot(){const d=SL()+'/'+active;if(!has(d))return;for(const r of slotFiles(active)){if(!has('/game/'+r))M.FS.unlink(d+'/'+r)}try{snapshot(active)}catch{}}
+async function fmChanged(){modCache.clear();base=hasBase();showDataInfo();$('d1').classList.toggle('ok',base);ready();
+  if(!slotList().length)M.FS.mkdirTree(SL()+'/Default');if(!slotList().includes(active))active=slotList()[0];
+  mirrorLiveToSlot();await sync();renderSlots();renderMods();fmList()}
+function fmList(){const el=$('fmList');el.innerHTML='';if(!isDir(fmDir))fmDir='/game';
+  const pe=$('fmPath');pe.innerHTML='';let acc='';fmDir.split('/').filter(Boolean).forEach((seg,i)=>{acc+='/'+seg;const a=document.createElement('a'),to=acc;a.textContent=seg;a.onclick=()=>{fmDir=to;fmList()};pe.append(i?' / ':'/ ',a)});
+  const es=ls_(fmDir).filter(n=>fmHid||n[0]!=='.').map(n=>{const p=fmDir+'/'+n,st=M.FS.stat(p);return{n,p,dir:M.FS.isDir(st.mode),size:st.size}}).sort((a,b)=>(b.dir-a.dir)||a.n.toLowerCase().localeCompare(b.n.toLowerCase()));
+  if(!es.length)el.innerHTML='<p class="m">This folder is empty.</p>';
+  for(const e of es){const r=document.createElement('div');r.className='fr';
+    const nm=document.createElement('span');nm.className='nm'+(e.dir?' d':'');nm.textContent=(e.dir?'📁 ':'📄 ')+e.n;nm.onclick=()=>e.dir?(fmDir=e.p,fmList()):fmEdit(e.p);
+    const sz=document.createElement('span');sz.className='sz';sz.textContent=e.dir?'':fmtSize(e.size);r.append(nm,sz);
+    const b=(t,title,f)=>{const x=document.createElement('button');x.className='g';x.textContent=t;x.title=title;x.onclick=f;r.append(x)};
+    if(!e.dir){b('✏️','Edit as text',()=>fmEdit(e.p));b('⇄','Replace with another file',()=>{fmReplacePath=e.p;$('fmR').click()})}
+    b('⬇',e.dir?'Download folder as .zip':'Download',()=>fmDownload(e));b('✎','Rename or move',()=>fmRename(e));b('🗑','Delete',()=>fmDelete(e));el.appendChild(r)}}
+async function fmDownload(e){try{if(!e.dir){dl(e.n,new Blob([M.FS.readFile(e.p)]));return}
+  fmMsg('Zipping “'+e.n+'”…');const z=new JSZip();const walk=(d,rel)=>{for(const n of ls_(d)){const p=d+'/'+n;isDir(p)?walk(p,rel+n+'/'):z.file(rel+n,M.FS.readFile(p))}};walk(e.p,e.n+'/');
+  dl(e.n+'.zip',await z.generateAsync({type:'blob',compression:'STORE'}));fmMsg('')}catch(x){fmMsg('Download failed: '+x.message)}}
+async function fmDelete(e){if(!confirm('Delete '+(e.dir?'the folder “':'“')+e.n+'”'+(e.dir?' and everything in it':'')+'? This cannot be undone.'))return;e.dir?rmrf(e.p,1):M.FS.unlink(e.p);fmMsg('Deleted “'+e.n+'”.');await fmChanged()}
+async function fmRename(e){const to=(prompt('New name, or a full path to move it (must stay inside /game):',e.p)||'').trim();if(!to||to===e.p)return;
+  const dest=to.startsWith('/')?to.replace(/\/+/g,'/'):fmDir+'/'+to;if(!dest.startsWith('/game/')||dest.includes('..'))return alert('The new path has to be inside /game.');
+  if(has(dest))return alert('Something with that name already exists there.');try{M.FS.mkdirTree(fmDirName(dest));M.FS.rename(e.p,dest);fmMsg('Renamed.')}catch(x){return alert('Could not rename: '+x.message)}await fmChanged()}
+async function fmPut(path,file){if(has(path)&&!confirm('Replace the existing “'+path.split('/').pop()+'”?'))return false;wr(path,await buf(file));return true}
+async function fmUpload(list,useRel){let n=0;for(const f of list){fmMsg('Uploading '+f.name+'…');if(await fmPut(fmDir+'/'+(useRel&&f.webkitRelativePath?f.webkitRelativePath:f.name),f))n++}fmMsg('Uploaded '+n+' file'+(n==1?'':'s')+'.');await fmChanged()}
+$('fmU').onchange=async e=>{await fmUpload([...e.target.files],false);e.target.value=''};$('fmUD').onchange=async e=>{await fmUpload([...e.target.files],true);e.target.value=''};
+$('fmR').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!fmReplacePath)return;wr(fmReplacePath,await buf(f));fmMsg('Replaced “'+fmReplacePath.split('/').pop()+'”.');await fmChanged()};
+const fl=$('fmList');fl.ondragover=e=>{e.preventDefault();fl.classList.add('over')};fl.ondragleave=()=>fl.classList.remove('over');
+fl.ondrop=async e=>{e.preventDefault();fl.classList.remove('over');if(e.dataTransfer.files.length)await fmUpload([...e.dataTransfer.files],false)};
+$('fmNF').onclick=async()=>{const n=(prompt('New folder name:')||'').trim().replace(/[\\/]+/g,'');if(!n)return;M.FS.mkdirTree(fmDir+'/'+n);await fmChanged()};
+$('fmNT').onclick=()=>{const n=(prompt('New file name (for example notes.txt):')||'').trim().replace(/[\\/]+/g,'');if(!n)return;const p=fmDir+'/'+n;if(has(p))return alert('That file already exists.');wr(p,new Uint8Array(0));fmList();fmEdit(p)};
+$('fmUp').onclick=()=>{if(fmDir!=='/game'){fmDir=fmDirName(fmDir);fmList()}};$('fmHid').onchange=e=>{fmHid=e.target.checked;fmList()};
+$('fmOpen').onclick=()=>{$('fm').style.display='block';fmMsg('');fmList()};$('fmClose').onclick=()=>$('fm').style.display='none';
+/* text editor: keeps the file's encoding (UTF-8, UTF-8 with BOM, UTF-16) and line endings */
+let feEnc='utf-8',feBom=false,feCrlf=false;
+function fmEdit(p){const u=M.FS.readFile(p);if(u.length>2097152)return alert('This file is too large to edit here (limit 2 MB). Download it, edit it, and use Replace.');
+  const u16=u[0]==0xFF&&u[1]==0xFE;if(!u16&&u.subarray(0,8192).includes(0))return alert('This looks like a binary file, so it cannot be edited as text. Use Download and Replace instead.');
+  feBom=false;feEnc='utf-8';let t;if(u16){feEnc='utf-16le';feBom=true;t=new TextDecoder('utf-16le').decode(u.subarray(2))}
+  else if(u[0]==0xEF&&u[1]==0xBB&&u[2]==0xBF){feBom=true;t=new TextDecoder().decode(u.subarray(3))}else t=new TextDecoder().decode(u);
+  feCrlf=/\r\n/.test(t);fmEditPath=p;$('feName').textContent=p;$('feInfo').textContent=' '+feEnc.toUpperCase()+(feBom?' with BOM':'')+(feCrlf?', Windows line endings':'');
+  $('feText').value=t;$('fe').style.display='block';$('feText').focus()}
+$('feSave').onclick=async()=>{let t=$('feText').value;if(feCrlf)t=t.replace(/\r?\n/g,'\r\n');let out;
+  if(feEnc==='utf-16le'){const a=new Uint16Array(t.length+1);a[0]=0xFEFF;for(let i=0;i<t.length;i++)a[i+1]=t.charCodeAt(i);out=new Uint8Array(a.buffer)}
+  else{const b=new TextEncoder().encode(t);out=feBom?Uint8Array.from([0xEF,0xBB,0xBF,...b]):b}
+  M.FS.writeFile(fmEditPath,out);$('fe').style.display='none';fmMsg('Saved “'+fmEditPath.split('/').pop()+'”.');await fmChanged()};
+$('feCancel').onclick=()=>$('fe').style.display='none';
+
+/* ================= options, touch controls, FPS ================= */
+function setFps(on){ls.set('fps',on?'1':'0');$('fpsOpt').checked=$('gfps').checked=on;$('fps').style.display=on?'block':'none'}
+$('fpsOpt').onchange=()=>setFps($('fpsOpt').checked);$('gfps').onchange=()=>setFps($('gfps').checked);
+$('dev').onchange=()=>ls.set('dev',$('dev').checked?'1':'0');$('low').onchange=()=>ls.set('low',$('low').checked?'1':'0');$('touch').onchange=()=>ls.set('touch',$('touch').checked?'1':'0');
+let fN=0,fT=performance.now();(function tick(){fN++;requestAnimationFrame(tick)})();
+setInterval(()=>{if($('game').style.display!=='block'||!$('fpsOpt').checked)return;const t=performance.now();$('fps').textContent=Math.round(fN*1000/(t-fT))+' FPS';fN=0;fT=t},500);
+addEventListener('keydown',e=>{if($('game').style.display==='block'&&/^F([1-9]|1[0-2])$/.test(e.key))e.preventDefault()},true);
+/* the on-screen buttons send the engine's default keyboard keys */
+const TOUCH_KEYS={ArrowUp:38,ArrowDown:40,ArrowLeft:37,ArrowRight:39,KeyA:65,KeyS:83,Enter:13,Tab:9};
+const keyName=c=>c.startsWith('Arrow')?c:c==='Enter'||c==='Tab'?c:c.slice(3).toLowerCase();
+function sendKey(type,code){const ev=new KeyboardEvent(type,{bubbles:true,cancelable:true,code,key:keyName(code),keyCode:TOUCH_KEYS[code],which:TOUCH_KEYS[code]});$('canvas').dispatchEvent(ev)}
+document.querySelectorAll('#tc .k').forEach(k=>{const c=k.dataset.k;const dn=e=>{e.preventDefault();try{k.setPointerCapture(e.pointerId)}catch{}k.classList.add('on');sendKey('keydown',c)},up=e=>{e.preventDefault();k.classList.remove('on');sendKey('keyup',c)};
+  k.addEventListener('pointerdown',dn);k.addEventListener('pointerup',up);k.addEventListener('pointercancel',up);k.addEventListener('contextmenu',e=>e.preventDefault())});
+function fit(){const c=$('canvas');if(!c.width||!c.height)return;const k=Math.min(innerWidth/c.width,innerHeight/c.height),i=k>=1?Math.floor(k*4)/4:k;c.style.width=Math.floor(c.width*i)+'px';c.style.height=Math.floor(c.height*i)+'px'}
+addEventListener('resize',()=>{try{fit()}catch{}});
+
+/* ================= play ================= */
+$('play').onclick=()=>{
+  if(!engine){log('The '+VARIANTS[variant].name+' engine files are missing from the engine folder, so the game cannot start yet. See build/README.md.',true);return}
+  const low=$('low').checked;try{backupSlot(active)}catch(e){console.warn(e)}applySlot(active);try{writeModConfig(modOrder())}catch(e){console.warn(e)}
+  $('setup').style.display='none';$('game').style.display='block';
+  setIni('Game','devMenu',$('dev').checked?'y':'n');setIni('Video','windowed','y');setIni('Video','vsync','n');setIni('Video','winWidth',low?'424':'848');setIni('Video','winHeight',low?'240':'480');
+  if(/[?&]debug/.test(location.search))setIni('Game','devMenu','y');
+  $('tc').style.display=$('touch').checked?'block':'none';
+  M.FS.chdir('/game');$('canvas').focus();M.callMain([]);renderSlots();fit();setInterval(fit,500);
+  const save=()=>{try{snapshot(active)}catch{}return sync()};
+  timer=setInterval(save,low?20000:6000);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
+  setInterval(()=>{$('snd').style.display=(window.__ac||[]).some(c=>c.state!=='running')?'block':'none'},700)};
+const toast=t=>{const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',1800)};
+function shot(){const c=$('canvas'),o=document.createElement('canvas');o.width=c.width;o.height=c.height;o.getContext('2d').drawImage(c,0,0);
+  o.toBlob(b=>{if(!b)return toast('Screenshot failed');const t=new Date(),p=n=>String(n).padStart(2,'0');
+    dl((variant==='plus'?'SonicManiaPlus_':'SonicMania_')+t.getFullYear()+p(t.getMonth()+1)+p(t.getDate())+'_'+p(t.getHours())+p(t.getMinutes())+p(t.getSeconds())+'.png',b);toast('Screenshot saved')},'image/png')}
+$('sb').onclick=shot;$('gshot').onclick=shot;
+addEventListener('keydown',e=>{if($('game').style.display==='block'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.toLowerCase()==='p')shot()});
+$('mb').onclick=()=>$('mp').style.display=$('mp').style.display=='block'?'none':'block';
+$('gslot').onchange=async e=>{if(e.target.value==active)return;try{snapshot(active)}catch{}ls.set('slot.'+variant,e.target.value);await sync();location.reload()};
+$('gfs').onclick=()=>$('game').requestFullscreen&&$('game').requestFullscreen();
+$('gexit').onclick=async()=>{try{snapshot(active)}catch{}await sync();location.reload()};
+$('clear').onclick=async()=>{if(!confirm('Remove the game files, mods and ALL save slots stored in this browser?'))return;rmrf('/game');await sync();location.reload()};
+window.__dbg={get M(){return M},get engine(){return engine},get variant(){return variant},analyze,modOrder,cfgList,files,read,packKey,md5,peekPack,get dataInfo(){return dataInfo},slotList,installEntries};
+addEventListener('touchstart',()=>{},{passive:true});
+
+/* ================= start ================= */
+(async()=>{
+  const weak=(navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2);
+  $('low').checked=ls.get('low')==='1'||(ls.get('low')===null&&!!weak);setFps(ls.get('fps')==='1');$('dev').checked=ls.get('dev')==='1';
+  const tch=('ontouchstart' in window)||navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches;$('touch').checked=ls.get('touch')===null?tch:ls.get('touch')==='1';
+  await setVariant(variant,false);setVariant(variant,true);
+})();
+</script></body></html>
